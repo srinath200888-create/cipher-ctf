@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ParticipationType {
+  SOLO
+  TEAM
+}
+
+enum ExperienceLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  phone     String?
+  college   String?
+  department String?
+  year      String?
+  section   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  registrations Registration[]
+
+  @@map("users")
+}
+
+model Registration {
+  id                String             @id @default(cuid())
+  registrationId    String             @unique
+  userId            String
+  participationType ParticipationType
+  teamName          String?
+  teamId            String?            @unique
+  experienceLevel   ExperienceLevel
+  areasOfInterest   String[]
+  status            RegistrationStatus @default(PENDING)
+  acceptedTerms     Boolean            @default(false)
+  checkInTime       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamMembers  TeamMember[]
+  attendance   Attendance?
+  auditEntries AuditLog[]
+
+  @@index([userId])
+  @@index([registrationId])
+  @@index([status])
+  @@map("registrations")
+}
+
+model TeamMember {
+  id             String @id @default(cuid())
+  registrationId String
+  name           String
+  email          String
+  phone          String?
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@index([registrationId])
+  @@map("team_members")
+}
+
+model Attendance {
+  id             String   @id @default(cuid())
+  registrationId String   @unique
+  checkInTime    DateTime @default(now())
+  verified       Boolean  @default(false)
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@map("attendance")
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  registrationId String?
+  userId         String?
+  action         String
+  details        String?
+  ipAddress      String?
+  createdAt      DateTime @default(now())
+
+  registration Registration? @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
