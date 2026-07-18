@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "cipher2026";
+import { getAdminPassword } from "@/lib/env";
 
 export async function POST(req: NextRequest) {
   try {
+    const ADMIN_PASSWORD = getAdminPassword();
     const { password } = await req.json();
 
     if (password !== ADMIN_PASSWORD) {
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({ success: true });
     res.cookies.set("admin_token", ADMIN_PASSWORD, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 4,

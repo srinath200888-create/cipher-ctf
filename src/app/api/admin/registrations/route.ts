@@ -1,14 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAllRegistrations } from "@/lib/store";
-
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "cipher2026";
-
-function isAdmin(req: NextRequest): boolean {
-  return req.cookies.get("admin_token")?.value === ADMIN_PASSWORD;
-}
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
-  if (!isAdmin(req)) {
+  if (!isAdminRequest(req)) {
     return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
   }
 
